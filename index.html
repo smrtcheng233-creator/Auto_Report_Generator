@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>战略报告自动生成工具 · GPT 自动采集 + 提示词策略版 Demo</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      background: #f6f8fb;
+      color: #111827;
+    }
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 36px 24px 80px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 34px;
+      letter-spacing: -0.03em;
+      color: #111827;
+    }
+    .subtitle {
+      margin-bottom: 28px;
+      font-size: 16px;
+      color: #6b7280;
+      line-height: 1.75;
+      max-width: 1080px;
+    }
+    .card,
+    .dimension-card,
+    .final-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 26px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.045);
+    }
+    .step-title {
+      margin: 0 0 18px;
+      font-size: 28px;
+      color: #111827;
+    }
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 22px;
+      color: #111827;
+    }
+    .simple-guide,
+    .desc {
+      margin: 0 0 18px;
+      font-size: 15px;
+      color: #4b5563;
+      line-height: 1.8;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      margin-bottom: 18px;
+    }
+    .config-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 16px;
+      align-items: end;
+    }
+    label {
+      display: block;
+      margin-bottom: 9px;
+      font-size: 15px;
+      color: #374151;
+    }
+    input,
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      font-size: 16px;
+      outline: none;
+      background: #fff;
+      font-family: inherit;
+    }
+    input,
+    select {
+      height: 50px;
+      padding: 0 14px;
+    }
+    textarea {
+      min-height: 138px;
+      padding: 14px;
+      resize: vertical;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 13px 20px;
+      font-size: 15px;
+      cursor: pointer;
+      color: #ffffff;
+      background: #2563eb;
+      transition: 0.15s ease;
+      white-space: nowrap;
+    }
+    button:hover { background: #1d4ed8; }
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+      background: #9ca3af;
+    }
+    .secondary-button {
+      background: #eef2ff;
+      color: #1d4ed8;
+      border: 1px solid #c7d2fe;
+    }
+    .secondary-button:hover {
+      background: #e0e7ff;
+      color: #1e40af;
+    }
+    .ghost-button {
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #e5e7eb;
+    }
+    .ghost-button:hover {
+      background: #e5e7eb;
+      color: #111827;
+    }
+    .reset-button { background: #6b7280; }
+    .reset-button:hover { background: #4b5563; }
+    .dark-button {
+      background: #111827;
+      padding: 18px 34px;
+      font-size: 19px;
+      border-radius: 16px;
+    }
+    .dark-button:hover { background: #030712; }
+    .success-button { background: #059669; }
+    .success-button:hover { background: #047857; }
+    .danger-button { background: #dc2626; }
+    .danger-button:hover { background: #b91c1c; }
+    .button-row,
+    .form-action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .hint {
+      margin-top: 14px;
+      font-size: 14px;
+      color: #6b7280;
+      line-height: 1.7;
+    }
+    .notice {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fffbeb;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      color: #4b5563;
+      font-size: 14px;
+    }
+    .toggle-wrap input {
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      box-shadow: none;
+    }
+    .status-panel {
+      position: sticky;
+      top: 16px;
+      z-index: 10;
+      background: #111827;
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 18px 20px;
+      margin-bottom: 26px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.22);
+    }
+    .status-panel-title {
+      font-size: 17px;
+      margin: 0 0 10px;
+    }
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+    .status-item {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 12px;
+      min-height: 62px;
+    }
+    .status-label {
+      font-size: 13px;
+      color: #d1d5db;
+      margin-bottom: 6px;
+    }
+    .status-value {
+      font-size: 15px;
+      color: #ffffff;
+    }
+    .status-value.done { color: #86efac; }
+    .status-value.working { color: #fde68a; }
+    .status-value.error { color: #fecaca; }
+    .status-value.muted { color: #d1d5db; }
+    .dimension-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+    .dimension-card {
+      margin-bottom: 0;
+    }
+    .dimension-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 12px;
+    }
+    .tag {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #2563eb;
+      font-size: 14px;
+    }
+
+    .prompt-style-panel {
+      margin: 12px 0 16px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+    }
+    .prompt-style-row {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+    .style-description {
+      margin: 10px 0 0;
+      color: #6b7280;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .style-label {
+      color: #374151;
+      font-size: 14px;
+    }
+    .source-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .source-item {
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 13px 14px;
+      background: #f9fafb;
+    }
+    .source-title {
+      margin-bottom: 6px;
+      font-size: 15px;
+      color: #111827;
+      line-height: 1.5;
+    }
+    .source-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+    }
+    .source-chip {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #1d4ed8;
+      font-size: 12px;
+      padding: 4px 8px;
+    }
+    .source-reason {
+      margin: 0;
+      color: #6b7280;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .source-url {
+      word-break: break-all;
+      color: #2563eb;
+      font-size: 13px;
+      text-decoration: none;
+    }
+    .source-url:hover { text-decoration: underline; }
+    .edit-panel {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed #d1d5db;
+    }
+    .edit-panel.show { display: block; }
+    .mini-label {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: #374151;
+    }
+    .draft-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+    .draft-box {
+      border: 1px solid #e5e7eb;
+      border-radius: 18px;
+      padding: 20px;
+      background: #ffffff;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.035);
+    }
+    .draft-textarea { min-height: 320px; }
+    .final-textarea { min-height: 460px; }
+    .output-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+    .word-count {
+      font-size: 13px;
+      color: #6b7280;
+    }
+    .message {
+      margin-top: 10px;
+      color: #2563eb;
+      font-size: 14px;
+      display: none;
+    }
+    .log-box {
+      border-radius: 14px;
+      background: #0f172a;
+      color: #d1d5db;
+      padding: 16px;
+      max-height: 220px;
+      overflow: auto;
+      font-size: 13px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+    .empty-state {
+      padding: 18px;
+      border-radius: 14px;
+      background: #f9fafb;
+      border: 1px dashed #d1d5db;
+      color: #6b7280;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    @media (max-width: 1080px) {
+      .form-grid,
+      .config-grid,
+      .status-grid,
+      .dimension-grid,
+      .draft-grid {
+        grid-template-columns: 1fr;
+      }
+      .dimension-header,
+      .output-header,
+      .prompt-style-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      h1 { font-size: 28px; }
+      .step-title { font-size: 24px; }
+      .dark-button { width: 100%; font-size: 18px; }
+      .status-panel { position: static; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>战略报告自动生成工具 · GPT 自动采集 + 提示词策略版 Demo</h1>
+    <div class="subtitle">
+      这一版把用户流程压缩成三步：填写研究主体、银行所在地区和研究时间；为宏观、行业、区域、监管分别选择生成策略；点击“开始自动生成完整报告”。系统会自动采集高质量 URL、按所选提示词策略生成四篇初稿，并融合为最终稿。URL 不再需要用户手动输入，只作为自动采集结果展示，必要时可人工微调。
+    </div>
+
+    <div class="status-panel">
+      <div class="status-panel-title">自动生成状态</div>
+      <div class="status-grid">
+        <div class="status-item">
+          <div class="status-label">基础信息</div>
+          <div id="statusBase" class="status-value muted">待填写</div>
+        </div>
+        <div class="status-item">
+          <div class="status-label">URL 采集</div>
+          <div id="statusUrls" class="status-value muted">未开始</div>
+        </div>
+        <div class="status-item">
+          <div class="status-label">宏观篇</div>
+          <div id="statusMacro" class="status-value muted">未生成</div>
+        </div>
+        <div class="status-item">
+          <div class="status-label">行业篇</div>
+          <div id="statusIndustry" class="status-value muted">未生成</div>
+        </div>
+        <div class="status-item">
+          <div class="status-label">区域篇</div>
+          <div id="statusRegional" class="status-value muted">未生成</div>
+        </div>
+        <div class="status-item">
+          <div class="status-label">监管篇 / 最终稿</div>
+          <div id="statusRegulatoryFinal" class="status-value muted">未生成</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="step-title">GPT Agent 接口配置</h2>
+      <p class="simple-guide">
+        前端不直接保存 API Key。真实上线时，页面调用你的后端接口，由后端负责调用 GPT、启用网页搜索/爬取能力、读取 URL 正文，并把结果返回给前端。Demo 默认开启演示模式，不会请求真实接口。
+      </p>
+
+      <div class="config-grid">
+        <div>
+          <label for="agentEndpoint">后端 Agent 接口地址</label>
+          <input id="agentEndpoint" type="text" value="/api/strategic-report-agent" placeholder="例如：/api/strategic-report-agent" />
+        </div>
+        <div>
+          <label for="modelName">模型名称</label>
+          <input id="modelName" type="text" value="gpt-4.1" placeholder="例如：gpt-4.1 / gpt-4o" />
+        </div>
+        <div>
+          <label for="maxUrls">每个维度 URL 数</label>
+          <select id="maxUrls">
+            <option value="3">3 条</option>
+            <option value="4" selected>4 条</option>
+            <option value="5">5 条</option>
+          </select>
+        </div>
+        <div>
+          <label for="temperature">Temperature</label>
+          <select id="temperature">
+            <option value="0.2" selected>0.2 稳定</option>
+            <option value="0.4">0.4 平衡</option>
+            <option value="0.7">0.7 发散</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="toggle-wrap">
+        <input id="mockMode" type="checkbox" checked />
+        开启演示模式：不请求真实接口，直接生成示例 URL 和示例文本
+      </label>
+      <label class="toggle-wrap">
+        <input id="useWebSearch" type="checkbox" checked />
+        后端启用网页搜索与正文抓取能力
+      </label>
+
+      <div class="notice">
+        后端建议支持 action 字段：collect_urls、collect_dimension_urls、generate_dimension、generate_final。URL 采集建议返回严格 JSON；正文生成建议返回 content 字段。本页面已兼容 content、output_text、choices、urls 等常见返回格式。
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="step-title">Step 1：填写基础信息</h2>
+      <p class="simple-guide">
+        用户只需要填这三个信息。示例：研究主体填“浦发银行”，银行所在地区填“上海”，研究时间填“2026”。
+      </p>
+
+      <div class="form-grid">
+        <div>
+          <label for="targetEntity">研究主体</label>
+          <input id="targetEntity" type="text" placeholder="例如：浦发银行" />
+        </div>
+        <div>
+          <label for="bankRegion">银行所在地区</label>
+          <input id="bankRegion" type="text" placeholder="例如：上海 / 广东省深圳市" />
+        </div>
+        <div>
+          <label for="researchYear">研究时间</label>
+          <input id="researchYear" type="text" placeholder="例如：2026" />
+        </div>
+      </div>
+
+      <div class="form-action-row">
+        <button class="dark-button" id="startBtn" onclick="startFullAutoWorkflow()">开始自动生成完整报告</button>
+        <button class="success-button" onclick="autoCollectUrls()">仅自动采集高质量 URL</button>
+        <button class="secondary-button" onclick="generateAllDimensionDrafts()">仅生成四维初稿</button>
+        <button class="reset-button" onclick="clearAllData()">刷新 / 清空所有信息</button>
+      </div>
+
+      <div class="hint">
+        主流程不要求用户粘贴 URL。系统会自动找宏观、行业、区域、监管四个维度的高质量资料，并展示出来，方便用户检查来源是否靠谱。
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="step-title">Step 2：自动采集到的高质量 URL</h2>
+      <p class="simple-guide">
+        这里是系统自动找出来的资料来源。每个维度都有一个“生成策略”选项，用户只需要选风格，不需要理解完整提示词；如果发现某条来源不合适，可以点“人工微调 URL”改一下，再重新生成对应维度。
+      </p>
+      <div class="dimension-grid">
+        <div class="dimension-card" id="macroSourceCard">
+          <div class="dimension-header">
+            <div>
+              <h3 class="section-title">维度一：宏观资料</h3>
+              <p class="desc">宏观经济、金融周期、利率环境、财政货币政策、商业银行外部环境。</p>
+            </div>
+            <div class="tag">宏观</div>
+          </div>
+
+          <div class="prompt-style-panel">
+            <div class="prompt-style-row">
+              <div class="style-label">宏观生成策略</div>
+              <select id="macroPromptStyle" onchange="updateStyleDescription('macro')">
+                <option value="balanced" selected>均衡战略版</option>
+                <option value="data">数据强化版</option>
+                <option value="policy">政策导向版</option>
+                <option value="risk">风险压力版</option>
+                <option value="board">董事会汇报版</option>
+              </select>
+            </div>
+            <p id="macroStyleDesc" class="style-description"></p>
+          </div>
+          <div id="macroSources" class="source-list"><div class="empty-state">尚未采集 URL。</div></div>
+          <div class="button-row">
+            <button class="secondary-button" onclick="autoCollectUrls('macro')">重新采集宏观 URL</button>
+            <button class="ghost-button" onclick="toggleEditPanel('macro')">人工微调 URL</button>
+          </div>
+          <div id="macroEditPanel" class="edit-panel">
+            <p class="mini-label">一行一个 URL，保存后会覆盖自动采集结果。</p>
+            <textarea id="macroUrlEdit" placeholder="一行一个 URL"></textarea>
+            <div class="button-row"><button onclick="saveManualUrls('macro')">保存宏观 URL</button></div>
+          </div>
+        </div>
+
+        <div class="dimension-card" id="industrySourceCard">
+          <div class="dimension-header">
+            <div>
+              <h3 class="section-title">维度二：行业资料</h3>
+              <p class="desc">银行业趋势、息差、资产质量、零售转型、财富管理、数字化转型、风险管理。</p>
+            </div>
+            <div class="tag">行业</div>
+          </div>
+
+          <div class="prompt-style-panel">
+            <div class="prompt-style-row">
+              <div class="style-label">行业生成策略</div>
+              <select id="industryPromptStyle" onchange="updateStyleDescription('industry')">
+                <option value="balanced" selected>均衡战略版</option>
+                <option value="data">数据强化版</option>
+                <option value="competition">竞争格局版</option>
+                <option value="transformation">转型破局版</option>
+                <option value="board">董事会汇报版</option>
+              </select>
+            </div>
+            <p id="industryStyleDesc" class="style-description"></p>
+          </div>
+          <div id="industrySources" class="source-list"><div class="empty-state">尚未采集 URL。</div></div>
+          <div class="button-row">
+            <button class="secondary-button" onclick="autoCollectUrls('industry')">重新采集行业 URL</button>
+            <button class="ghost-button" onclick="toggleEditPanel('industry')">人工微调 URL</button>
+          </div>
+          <div id="industryEditPanel" class="edit-panel">
+            <p class="mini-label">一行一个 URL，保存后会覆盖自动采集结果。</p>
+            <textarea id="industryUrlEdit" placeholder="一行一个 URL"></textarea>
+            <div class="button-row"><button onclick="saveManualUrls('industry')">保存行业 URL</button></div>
+          </div>
+        </div>
+
+        <div class="dimension-card" id="regionalSourceCard">
+          <div class="dimension-header">
+            <div>
+              <h3 class="section-title">维度三：区域资料</h3>
+              <p class="desc">银行所在地区的经济规划、产业结构、重点项目、区域战略、政府工作报告。</p>
+            </div>
+            <div class="tag">区域</div>
+          </div>
+
+          <div class="prompt-style-panel">
+            <div class="prompt-style-row">
+              <div class="style-label">区域生成策略</div>
+              <select id="regionalPromptStyle" onchange="updateStyleDescription('regional')">
+                <option value="balanced" selected>均衡战略版</option>
+                <option value="policy">政策规划版</option>
+                <option value="industry_cluster">产业集群版</option>
+                <option value="project">重大项目版</option>
+                <option value="local_bank">本土深耕版</option>
+              </select>
+            </div>
+            <p id="regionalStyleDesc" class="style-description"></p>
+          </div>
+          <div id="regionalSources" class="source-list"><div class="empty-state">尚未采集 URL。</div></div>
+          <div class="button-row">
+            <button class="secondary-button" onclick="autoCollectUrls('regional')">重新采集区域 URL</button>
+            <button class="ghost-button" onclick="toggleEditPanel('regional')">人工微调 URL</button>
+          </div>
+          <div id="regionalEditPanel" class="edit-panel">
+            <p class="mini-label">一行一个 URL，保存后会覆盖自动采集结果。</p>
+            <textarea id="regionalUrlEdit" placeholder="一行一个 URL"></textarea>
+            <div class="button-row"><button onclick="saveManualUrls('regional')">保存区域 URL</button></div>
+          </div>
+        </div>
+
+        <div class="dimension-card" id="regulatorySourceCard">
+          <div class="dimension-header">
+            <div>
+              <h3 class="section-title">维度四：监管资料</h3>
+              <p class="desc">金融监管、资本约束、风险防控、普惠金融、绿色金融、科技金融、央行、金监总。</p>
+            </div>
+            <div class="tag">监管</div>
+          </div>
+
+          <div class="prompt-style-panel">
+            <div class="prompt-style-row">
+              <div class="style-label">监管生成策略</div>
+              <select id="regulatoryPromptStyle" onchange="updateStyleDescription('regulatory')">
+                <option value="balanced" selected>均衡战略版</option>
+                <option value="policy">监管政策版</option>
+                <option value="risk">风险合规版</option>
+                <option value="capital">资本约束版</option>
+                <option value="five_articles">五篇大文章版</option>
+              </select>
+            </div>
+            <p id="regulatoryStyleDesc" class="style-description"></p>
+          </div>
+          <div id="regulatorySources" class="source-list"><div class="empty-state">尚未采集 URL。</div></div>
+          <div class="button-row">
+            <button class="secondary-button" onclick="autoCollectUrls('regulatory')">重新采集监管 URL</button>
+            <button class="ghost-button" onclick="toggleEditPanel('regulatory')">人工微调 URL</button>
+          </div>
+          <div id="regulatoryEditPanel" class="edit-panel">
+            <p class="mini-label">一行一个 URL，保存后会覆盖自动采集结果。</p>
+            <textarea id="regulatoryUrlEdit" placeholder="一行一个 URL"></textarea>
+            <div class="button-row"><button onclick="saveManualUrls('regulatory')">保存监管 URL</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="step-title">Step 3：四维初稿</h2>
+      <p class="simple-guide">
+        URL 采集完成后，系统会按照每个维度选择的生成策略自动写初稿。比如宏观可选数据强化版，行业可选竞争格局版，区域可选产业集群版，监管可选五篇大文章版。用户可以直接在框内修改内容，然后再生成最终稿。
+      </p>
+      <div class="draft-grid">
+        <div class="draft-box">
+          <div class="output-header">
+            <h3 class="section-title">宏观篇初稿</h3>
+            <div id="macroCount" class="word-count">0 字</div>
+          </div>
+          <textarea id="macroDraft" class="draft-textarea" placeholder="系统生成后会自动填入"></textarea>
+          <div class="button-row">
+            <button class="success-button" onclick="generateDimensionDraft('macro')">重新生成宏观篇</button>
+            <button class="ghost-button" onclick="copyDimensionPrompt('macro')">复制宏观提示词</button>
+            <button class="secondary-button" onclick="copyTextFrom('macroDraft', 'macroCopyMessage')">复制宏观篇</button>
+          </div>
+          <div id="macroCopyMessage" class="message">已复制宏观篇</div>
+        </div>
+
+        <div class="draft-box">
+          <div class="output-header">
+            <h3 class="section-title">行业篇初稿</h3>
+            <div id="industryCount" class="word-count">0 字</div>
+          </div>
+          <textarea id="industryDraft" class="draft-textarea" placeholder="系统生成后会自动填入"></textarea>
+          <div class="button-row">
+            <button class="success-button" onclick="generateDimensionDraft('industry')">重新生成行业篇</button>
+            <button class="ghost-button" onclick="copyDimensionPrompt('industry')">复制行业提示词</button>
+            <button class="secondary-button" onclick="copyTextFrom('industryDraft', 'industryCopyMessage')">复制行业篇</button>
+          </div>
+          <div id="industryCopyMessage" class="message">已复制行业篇</div>
+        </div>
+
+        <div class="draft-box">
+          <div class="output-header">
+            <h3 class="section-title">区域篇初稿</h3>
+            <div id="regionalCount" class="word-count">0 字</div>
+          </div>
+          <textarea id="regionalDraft" class="draft-textarea" placeholder="系统生成后会自动填入"></textarea>
+          <div class="button-row">
+            <button class="success-button" onclick="generateDimensionDraft('regional')">重新生成区域篇</button>
+            <button class="ghost-button" onclick="copyDimensionPrompt('regional')">复制区域提示词</button>
+            <button class="secondary-button" onclick="copyTextFrom('regionalDraft', 'regionalCopyMessage')">复制区域篇</button>
+          </div>
+          <div id="regionalCopyMessage" class="message">已复制区域篇</div>
+        </div>
+
+        <div class="draft-box">
+          <div class="output-header">
+            <h3 class="section-title">监管篇初稿</h3>
+            <div id="regulatoryCount" class="word-count">0 字</div>
+          </div>
+          <textarea id="regulatoryDraft" class="draft-textarea" placeholder="系统生成后会自动填入"></textarea>
+          <div class="button-row">
+            <button class="success-button" onclick="generateDimensionDraft('regulatory')">重新生成监管篇</button>
+            <button class="ghost-button" onclick="copyDimensionPrompt('regulatory')">复制监管提示词</button>
+            <button class="secondary-button" onclick="copyTextFrom('regulatoryDraft', 'regulatoryCopyMessage')">复制监管篇</button>
+          </div>
+          <div id="regulatoryCopyMessage" class="message">已复制监管篇</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="final-card">
+      <h2 class="step-title">Step 4：最终稿</h2>
+      <p class="simple-guide">
+        四篇初稿完成后，点击“生成最终稿”，系统会自动融合四个维度，输出完整报告。最终稿可继续编辑，也可以一键复制。
+      </p>
+      <div class="button-row">
+        <button class="dark-button" onclick="generateFinalReport()">生成最终稿</button>
+        <button class="secondary-button" onclick="copyFinalPrompt()">复制最终融合提示词</button>
+        <button class="secondary-button" onclick="copyTextFrom('finalReport', 'finalCopyMessage')">复制最终稿</button>
+      </div>
+      <div id="finalCopyMessage" class="message">已复制最终稿</div>
+      <div class="output-header" style="margin-top: 18px;">
+        <h3 class="section-title">完整报告输出</h3>
+        <div id="finalCount" class="word-count">0 字</div>
+      </div>
+      <textarea id="finalReport" class="final-textarea" placeholder="最终稿会在这里生成"></textarea>
+    </div>
+
+    <div class="card">
+      <h2 class="step-title">运行日志</h2>
+      <div id="runLog" class="log-box">等待开始。</div>
+    </div>
+  </div>
+
+  <script>
+    const dimensions = ["macro", "industry", "regional", "regulatory"];
+
+    const dimensionConfig = {
+      macro: {
+        cn: "宏观",
+        title: "第一节：研判宏观形势变化，把握周期演进趋势",
+        statusId: "statusMacro",
+        sourceId: "macroSources",
+        editId: "macroUrlEdit",
+        editPanelId: "macroEditPanel",
+        draftId: "macroDraft",
+        countId: "macroCount"
+      },
+      industry: {
+        cn: "行业",
+        title: "第二节：洞察行业发展变局，识别机遇挑战态势",
+        statusId: "statusIndustry",
+        sourceId: "industrySources",
+        editId: "industryUrlEdit",
+        editPanelId: "industryEditPanel",
+        draftId: "industryDraft",
+        countId: "industryCount"
+      },
+      regional: {
+        cn: "区域",
+        title: "第三节：聚焦区域战略方向，深化省市规划衔接",
+        statusId: "statusRegional",
+        sourceId: "regionalSources",
+        editId: "regionalUrlEdit",
+        editPanelId: "regionalEditPanel",
+        draftId: "regionalDraft",
+        countId: "regionalCount"
+      },
+      regulatory: {
+        cn: "监管",
+        title: "第四节：紧跟政策监管导向，校准发展边界重点",
+        statusId: "statusRegulatoryFinal",
+        sourceId: "regulatorySources",
+        editId: "regulatoryUrlEdit",
+        editPanelId: "regulatoryEditPanel",
+        draftId: "regulatoryDraft",
+        countId: "regulatoryCount"
+      }
+    };
+
+
+
+    const promptStyleConfig = {
+      macro: {
+        balanced: {
+          label: "均衡战略版",
+          desc: "适合默认场景。兼顾宏观压力、政策动能和银行业务落脚，输出更稳。",
+          instruction: "采用均衡战略版：同时呈现短期压力、长期动能和对银行经营的影响，避免过度偏向数据、政策或风险。"
+        },
+        data: {
+          label: "数据强化版",
+          desc: "适合资料中数据较多的情况。更强调 GDP、投资、消费、社融、利率、价格、信贷等指标。",
+          instruction: "采用数据强化版：优先提取资料中的具体数据、指标、同比/环比变化、趋势方向和时间节点；每个核心判断尽量用数据支撑；若资料没有数据，不得编造。"
+        },
+        policy: {
+          label: "政策导向版",
+          desc: "适合政府文件、央行政策、财政货币政策材料较多的情况。更像战略规划正文。",
+          instruction: "采用政策导向版：重点提炼财政政策、货币政策、逆周期/跨周期调节、扩大内需、新质生产力、金融五篇大文章等政策信号，并推演对银行业务边界和投放方向的影响。"
+        },
+        risk: {
+          label: "风险压力版",
+          desc: "适合需要突出外部环境压力。更强调房地产、地方债、息差、资产质量和需求不足。",
+          instruction: "采用风险压力版：重点突出有效需求不足、价格压力、房地产风险、地方债务风险、净息差收窄和资产质量压力，并提出稳健经营、风险前瞻管理和资产负债优化建议。"
+        },
+        board: {
+          label: "董事会汇报版",
+          desc: "适合直接给高层看。更凝练，结论先行，少铺垫，多战略启示。",
+          instruction: "采用董事会汇报版：语言更凝练、更高层视角，先给结论，再给依据，突出对全行战略选择、资源配置和经营边界的启示。"
+        }
+      },
+      industry: {
+        balanced: {
+          label: "均衡战略版",
+          desc: "适合默认场景。兼顾行业压力、竞争变化、业务机会和银行破局方向。",
+          instruction: "采用均衡战略版：同时呈现行业挑战、转型机会和本行破局方向，保持分析完整。"
+        },
+        data: {
+          label: "数据强化版",
+          desc: "适合银行年报、行业报告较多的情况。更强调净息差、不良率、营收、利润、中收等指标。",
+          instruction: "采用数据强化版：优先提取净息差、不良率、拨备覆盖率、营收、利润、存贷款、AUM、中间业务收入等数据，并围绕指标变化解释行业趋势。无资料支撑不得补数。"
+        },
+        competition: {
+          label: "竞争格局版",
+          desc: "适合分析股份行、城商行、农商行和大行下沉竞争。更强调差异化定位。",
+          instruction: "采用竞争格局版：重点分析大行下沉、股份行分化、区域银行本土化、互联网金融/金融科技竞争等格局变化，并提出差异化、特色化和客户分层经营方向。"
+        },
+        transformation: {
+          label: "转型破局版",
+          desc: "适合想写战略动作。更强调轻资本、财富管理、交易银行、投行、数字化。",
+          instruction: "采用转型破局版：重点围绕轻资本转型、财富管理、交易银行、投行业务、数字化经营、综合金融服务和客户生命周期经营提出业务破局路径。"
+        },
+        board: {
+          label: "董事会汇报版",
+          desc: "适合最终汇报。少写行业背景，多写本行必须做什么。",
+          instruction: "采用董事会汇报版：减少一般性行业描述，强化本行面临的关键选择、资源配置方向、能力短板和战略优先级。"
+        }
+      },
+      regional: {
+        balanced: {
+          label: "均衡战略版",
+          desc: "适合默认场景。兼顾地方战略、产业机会、重大项目和本行业务落脚。",
+          instruction: "采用均衡战略版：同时覆盖区域战略、产业结构、重大项目、民生消费和本行业务机会。"
+        },
+        policy: {
+          label: "政策规划版",
+          desc: "适合政府工作报告、十四五/十五五规划、地方政策较多的情况。更像区域战略正文。",
+          instruction: "采用政策规划版：重点提炼地方政府工作报告、发展规划、行动方案中的政策专有名词、数字目标、重点任务和区域定位，并转化为银行业务机会。"
+        },
+        industry_cluster: {
+          label: "产业集群版",
+          desc: "适合先进制造、科创、绿色低碳、数字经济等材料较多。更强调对公和供应链金融。",
+          instruction: "采用产业集群版：重点分析区域重点产业链、产业集群、科创企业、先进制造、现代服务业和绿色产业，落到对公信贷、供应链金融、科创金融和投行业务。"
+        },
+        project: {
+          label: "重大项目版",
+          desc: "适合地方重大项目清单、基建、城市更新资料较多。更强调政务金融和项目融资。",
+          instruction: "采用重大项目版：重点提取重大项目、基础设施、城市更新、交通、园区、民生工程等信息，落到项目融资、政务金融、现金管理和综合金融服务。"
+        },
+        local_bank: {
+          label: "本土深耕版",
+          desc: "适合城商行、农商行或强调主场责任。更强调本地客户、网点、政银企联动。",
+          instruction: "采用本土深耕版：强化主场责任、本地客群、政银企联动、网点经营、普惠小微和居民金融服务，突出银行与区域发展的同频共振。"
+        }
+      },
+      regulatory: {
+        balanced: {
+          label: "均衡战略版",
+          desc: "适合默认场景。兼顾政策鼓励、风险约束、资本要求和合规能力。",
+          instruction: "采用均衡战略版：同时覆盖政策鼓励方向、风险防控约束、资本管理要求和合规基础能力。"
+        },
+        policy: {
+          label: "监管政策版",
+          desc: "适合央行、金监总、地方监管文件较多。更强调监管原文的方向归纳。",
+          instruction: "采用监管政策版：重点提炼监管部门的最新政策信号、会议部署、制度要求和监管表述，并转化为本行战略回应。"
+        },
+        risk: {
+          label: "风险合规版",
+          desc: "适合需要写红线和边界。更强调风险底线、穿透式监管、内控合规。",
+          instruction: "采用风险合规版：重点突出房地产、地方债务、信用风险、流动性风险、操作风险、消费者权益保护、数据安全和内控合规，强调底线思维和穿透式管理。"
+        },
+        capital: {
+          label: "资本约束版",
+          desc: "适合强调资本充足、风险加权资产、轻资本转型。更适合战略规划。",
+          instruction: "采用资本约束版：重点围绕资本充足率、风险加权资产、资本占用、轻资本业务、资产结构优化和RAROC/资本回报意识展开。资料无具体指标时不得编造。"
+        },
+        five_articles: {
+          label: "五篇大文章版",
+          desc: "适合强调科技金融、绿色金融、普惠金融、养老金融、数字金融。更偏政策鼓励方向。",
+          instruction: "采用五篇大文章版：重点围绕科技金融、绿色金融、普惠金融、养老金融、数字金融展开，说明监管鼓励方向与本行业务布局之间的对应关系。"
+        }
+      }
+    };
+
+    const state = {
+      urls: { macro: [], industry: [], regional: [], regulatory: [] },
+      drafts: { macro: "", industry: "", regional: "", regulatory: "" },
+      finalReport: ""
+    };
+
+    function getBaseInfo() {
+      const targetEntity = document.getElementById("targetEntity").value.trim();
+      const bankRegion = document.getElementById("bankRegion").value.trim();
+      const researchYear = document.getElementById("researchYear").value.trim();
+
+      if (!targetEntity || !bankRegion || !researchYear) {
+        alert("请先填写研究主体、银行所在地区和研究时间");
+        setStatus("statusBase", "信息不完整", "error");
+        return null;
+      }
+
+      setStatus("statusBase", "已填写", "done");
+      return { targetEntity, bankRegion, researchYear };
+    }
+
+
+
+    function getPromptStyle(type) {
+      const el = document.getElementById(`${type}PromptStyle`);
+      const value = el ? el.value : "balanced";
+      const config = promptStyleConfig[type] || {};
+      return config[value] || config.balanced || { label: "均衡战略版", desc: "默认生成策略。", instruction: "采用均衡战略版。" };
+    }
+
+    function updateStyleDescription(type) {
+      const style = getPromptStyle(type);
+      const el = document.getElementById(`${type}StyleDesc`);
+      if (el) el.textContent = style.desc;
+    }
+
+    function initStyleDescriptions() {
+      dimensions.forEach(updateStyleDescription);
+    }
+
+    function getAgentConfig() {
+      return {
+        endpoint: document.getElementById("agentEndpoint").value.trim() || "/api/strategic-report-agent",
+        model: document.getElementById("modelName").value.trim() || "gpt-4.1",
+        temperature: Number(document.getElementById("temperature").value || 0.2),
+        maxUrls: Number(document.getElementById("maxUrls").value || 4),
+        mockMode: document.getElementById("mockMode").checked,
+        useWebSearch: document.getElementById("useWebSearch").checked
+      };
+    }
+
+    function setStatus(id, text, type) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.className = "status-value";
+      if (type) el.classList.add(type);
+    }
+
+    function log(message) {
+      const el = document.getElementById("runLog");
+      const time = new Date().toLocaleTimeString("zh-CN", { hour12: false });
+      if (el.textContent === "等待开始。") el.textContent = "";
+      el.textContent += `[${time}] ${message}\n`;
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function setBusy(isBusy) {
+      const buttons = document.querySelectorAll("button");
+      buttons.forEach(btn => {
+        if (btn.id === "startBtn") btn.disabled = isBusy;
+      });
+    }
+
+    async function startFullAutoWorkflow() {
+      const baseInfo = getBaseInfo();
+      if (!baseInfo) return;
+
+      setBusy(true);
+      try {
+        log("开始自动生成完整报告。");
+        await autoCollectUrls();
+        await generateAllDimensionDrafts();
+        await generateFinalReport();
+        log("完整报告生成完成。");
+      } catch (error) {
+        console.error(error);
+        log(`生成失败：${error.message || error}`);
+        alert(`生成失败：${error.message || error}`);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function autoCollectUrls(singleDimension) {
+      const baseInfo = getBaseInfo();
+      if (!baseInfo) return;
+
+      const config = getAgentConfig();
+      const targetDimensions = singleDimension ? [singleDimension] : dimensions;
+
+      setStatus("statusUrls", singleDimension ? `正在采集${dimensionConfig[singleDimension].cn}` : "正在采集", "working");
+      log(singleDimension ? `开始重新采集${dimensionConfig[singleDimension].cn} URL。` : "开始自动采集四个维度 URL。");
+
+      try {
+        if (config.mockMode) {
+          await sleep(700);
+          const mockData = buildMockUrls(baseInfo, config.maxUrls);
+          targetDimensions.forEach(type => {
+            state.urls[type] = mockData[type].slice(0, config.maxUrls);
+            renderSources(type);
+          });
+        } else if (singleDimension) {
+          const payload = {
+            action: "collect_dimension_urls",
+            dimension: singleDimension,
+            baseInfo,
+            maxUrls: config.maxUrls,
+            useWebSearch: config.useWebSearch,
+            instruction: buildUrlCollectionPrompt(baseInfo, config.maxUrls, singleDimension)
+          };
+          const response = await callAgent(payload);
+          const parsed = normalizeUrlPayload(response, singleDimension);
+          state.urls[singleDimension] = parsed[singleDimension] || [];
+          renderSources(singleDimension);
+        } else {
+          const payload = {
+            action: "collect_urls",
+            baseInfo,
+            maxUrls: config.maxUrls,
+            useWebSearch: config.useWebSearch,
+            instruction: buildUrlCollectionPrompt(baseInfo, config.maxUrls)
+          };
+          const response = await callAgent(payload);
+          const parsed = normalizeUrlPayload(response);
+          dimensions.forEach(type => {
+            state.urls[type] = parsed[type] || [];
+            renderSources(type);
+          });
+        }
+
+        syncAllEditTextareas();
+        setStatus("statusUrls", "已采集", "done");
+        log("URL 采集完成。");
+      } catch (error) {
+        setStatus("statusUrls", "采集失败", "error");
+        log(`URL 采集失败：${error.message || error}`);
+        throw error;
+      }
+    }
+
+    async function generateAllDimensionDrafts() {
+      const baseInfo = getBaseInfo();
+      if (!baseInfo) return;
+
+      for (const type of dimensions) {
+        if (!state.urls[type] || state.urls[type].length === 0) {
+          log(`${dimensionConfig[type].cn} URL 为空，先自动采集该维度 URL。`);
+          await autoCollectUrls(type);
+        }
+        await generateDimensionDraft(type);
+      }
+    }
+
+    async function generateDimensionDraft(type) {
+      const baseInfo = getBaseInfo();
+      if (!baseInfo) return;
+
+      const config = getAgentConfig();
+      const dim = dimensionConfig[type];
+
+      if (!state.urls[type] || state.urls[type].length === 0) {
+        await autoCollectUrls(type);
+      }
+
+      setStatus(dim.statusId, "生成中", "working");
+      log(`开始生成${dim.cn}篇初稿。`);
+
+      try {
+        let content = "";
+        if (config.mockMode) {
+          await sleep(800);
+          content = buildMockDraft(type, baseInfo, getPromptStyle(type));
+        } else {
+          const selectedStyle = getPromptStyle(type);
+          const prompt = buildDimensionPrompt(type, baseInfo, state.urls[type]);
+          const response = await callAgent({
+            action: "generate_dimension",
+            dimension: type,
+            style: selectedStyle.label,
+            styleInstruction: selectedStyle.instruction,
+            baseInfo,
+            urls: state.urls[type],
+            prompt,
+            useWebSearch: config.useWebSearch
+          });
+          content = extractContent(response);
+        }
+
+        if (!content) throw new Error(`${dim.cn}篇没有返回内容`);
+        document.getElementById(dim.draftId).value = content;
+        state.drafts[type] = content;
+        updateWordCount(dim.draftId, dim.countId);
+        setStatus(dim.statusId, "已生成", "done");
+        log(`${dim.cn}篇初稿生成完成。`);
+      } catch (error) {
+        setStatus(dim.statusId, "生成失败", "error");
+        log(`${dim.cn}篇生成失败：${error.message || error}`);
+        throw error;
+      }
+    }
+
+    async function generateFinalReport() {
+      const baseInfo = getBaseInfo();
+      if (!baseInfo) return;
+
+      syncDraftStateFromTextarea();
+      const missing = dimensions.filter(type => !state.drafts[type]);
+      if (missing.length > 0) {
+        alert(`以下初稿还没有生成：${missing.map(type => dimensionConfig[type].cn).join("、")}`);
+        return;
+      }
+
+      const config = getAgentConfig();
+      setStatus("statusRegulatoryFinal", "最终稿生成中", "working");
+      log("开始融合四维初稿，生成最终稿。");
+
+      try {
+        let content = "";
+        if (config.mockMode) {
+          await sleep(900);
+          content = buildMockFinalReport(baseInfo);
+        } else {
+          const prompt = buildFinalPrompt(baseInfo);
+          const response = await callAgent({
+            action: "generate_final",
+            baseInfo,
+            drafts: state.drafts,
+            urls: state.urls,
+            prompt,
+            useWebSearch: false
+          });
+          content = extractContent(response);
+        }
+
+        if (!content) throw new Error("最终稿没有返回内容");
+        document.getElementById("finalReport").value = content;
+        state.finalReport = content;
+        updateWordCount("finalReport", "finalCount");
+        setStatus("statusRegulatoryFinal", "监管篇/最终稿已生成", "done");
+        log("最终稿生成完成。");
+      } catch (error) {
+        setStatus("statusRegulatoryFinal", "最终稿失败", "error");
+        log(`最终稿生成失败：${error.message || error}`);
+        throw error;
+      }
+    }
+
+    async function callAgent(payload) {
+      const config = getAgentConfig();
+      const res = await fetch(config.endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: config.model,
+          temperature: config.temperature,
+          maxUrls: config.maxUrls,
+          ...payload
+        })
+      });
+
+      if (!res.ok) {
+        const errText = await res.text().catch(() => "");
+        throw new Error(`后端接口错误 ${res.status}：${errText || res.statusText}`);
+      }
+
+      const contentType = res.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) return await res.json();
+      return { content: await res.text() };
+    }
+
+    function extractContent(response) {
+      if (!response) return "";
+      if (typeof response === "string") return response;
+      if (response.content) return response.content;
+      if (response.output_text) return response.output_text;
+      if (response.text) return response.text;
+      if (response.message && response.message.content) return response.message.content;
+      if (response.choices && response.choices[0] && response.choices[0].message) {
+        return response.choices[0].message.content || "";
+      }
+      if (response.output && Array.isArray(response.output)) {
+        return response.output.map(item => {
+          if (item.content && Array.isArray(item.content)) {
+            return item.content.map(c => c.text || c.content || "").join("\n");
+          }
+          return item.text || "";
+        }).join("\n").trim();
+      }
+      return "";
+    }
+
+    function normalizeUrlPayload(response, singleDimension) {
+      let data = response;
+      const empty = { macro: [], industry: [], regional: [], regulatory: [] };
+
+      if (typeof data === "string") data = tryParseJson(data) || data;
+      if (data && typeof data === "object" && data.content) data = tryParseJson(data.content) || data;
+      if (data && typeof data === "object" && data.urls) data = data.urls;
+      if (data && typeof data === "object" && data.data) data = data.data;
+
+      if (singleDimension && Array.isArray(data)) {
+        empty[singleDimension] = cleanUrlArray(data);
+        return empty;
+      }
+
+      dimensions.forEach(type => {
+        if (data && Array.isArray(data[type])) empty[type] = cleanUrlArray(data[type]);
+      });
+
+      return empty;
+    }
+
+    function tryParseJson(text) {
+      try {
+        const cleaned = String(text)
+          .replace(/^```json\s*/i, "")
+          .replace(/^```\s*/i, "")
+          .replace(/```$/i, "")
+          .trim();
+        return JSON.parse(cleaned);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function cleanUrlArray(arr) {
+      return arr
+        .map((item, index) => {
+          if (typeof item === "string") {
+            return { title: `资料 ${index + 1}`, url: item, source: "", publishDate: "", reason: "" };
+          }
+          return {
+            title: item.title || item.name || `资料 ${index + 1}`,
+            url: item.url || item.link || "",
+            source: item.source || item.domain || "",
+            publishDate: item.publishDate || item.date || "",
+            reason: item.reason || item.summary || item.value || ""
+          };
+        })
+        .filter(item => item.url);
+    }
+
+    function renderSources(type) {
+      const box = document.getElementById(dimensionConfig[type].sourceId);
+      const items = state.urls[type] || [];
+      if (!items.length) {
+        box.innerHTML = `<div class="empty-state">尚未采集 URL。</div>`;
+        return;
+      }
+
+      box.innerHTML = items.map((item, index) => `
+        <div class="source-item">
+          <div class="source-title">${index + 1}. ${escapeHtml(item.title || "未命名资料")}</div>
+          <div class="source-meta">
+            ${item.source ? `<span class="source-chip">${escapeHtml(item.source)}</span>` : ""}
+            ${item.publishDate ? `<span class="source-chip">${escapeHtml(item.publishDate)}</span>` : ""}
+          </div>
+          <a class="source-url" href="${escapeAttr(item.url)}" target="_blank">${escapeHtml(item.url)}</a>
+          ${item.reason ? `<p class="source-reason">${escapeHtml(item.reason)}</p>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function toggleEditPanel(type) {
+      const panel = document.getElementById(dimensionConfig[type].editPanelId);
+      panel.classList.toggle("show");
+      syncEditTextarea(type);
+    }
+
+    function syncAllEditTextareas() {
+      dimensions.forEach(syncEditTextarea);
+    }
+
+    function syncEditTextarea(type) {
+      const el = document.getElementById(dimensionConfig[type].editId);
+      el.value = (state.urls[type] || []).map(item => item.url).join("\n");
+    }
+
+    function saveManualUrls(type) {
+      const el = document.getElementById(dimensionConfig[type].editId);
+      const urls = el.value
+        .split(/\n+/)
+        .map(line => line.trim())
+        .filter(Boolean)
+        .map((url, index) => ({
+          title: `人工补充资料 ${index + 1}`,
+          url,
+          source: getDomain(url),
+          publishDate: "",
+          reason: "人工微调后的来源"
+        }));
+      state.urls[type] = urls;
+      renderSources(type);
+      log(`${dimensionConfig[type].cn} URL 已人工保存。`);
+    }
+
+    function syncDraftStateFromTextarea() {
+      dimensions.forEach(type => {
+        const id = dimensionConfig[type].draftId;
+        state.drafts[type] = document.getElementById(id).value.trim();
+        updateWordCount(id, dimensionConfig[type].countId);
+      });
+      state.finalReport = document.getElementById("finalReport").value.trim();
+      updateWordCount("finalReport", "finalCount");
+    }
+
+    function updateWordCount(textareaId, countId) {
+      const value = document.getElementById(textareaId).value || "";
+      const count = value.replace(/\s/g, "").length;
+      document.getElementById(countId).textContent = `${count} 字`;
+    }
+
+    ["macroDraft", "industryDraft", "regionalDraft", "regulatoryDraft", "finalReport"].forEach(id => {
+      document.addEventListener("input", function(event) {
+        if (event.target && event.target.id === id) syncDraftStateFromTextarea();
+      });
+    });
+
+    function copyTextFrom(textareaId, messageId) {
+      const text = document.getElementById(textareaId).value.trim();
+      if (!text) {
+        alert("当前内容为空，无法复制");
+        return;
+      }
+      copyText(text);
+      showMessage(messageId);
+    }
+
+    function copyFinalPrompt() {
+      const baseInfo = getBaseInfo();
+      if (!baseInfo) return;
+      syncDraftStateFromTextarea();
+      const prompt = buildFinalPrompt(baseInfo);
+      copyText(prompt);
+      showMessage("finalCopyMessage");
+    }
+
+
+
+    function copyDimensionPrompt(type) {
+      const baseInfo = getBaseInfo();
+      if (!baseInfo) return;
+      if (!state.urls[type] || state.urls[type].length === 0) {
+        alert(`请先采集${dimensionConfig[type].cn} URL，再复制提示词`);
+        return;
+      }
+      const prompt = buildDimensionPrompt(type, baseInfo, state.urls[type]);
+      copyText(prompt);
+      const messageId = `${type}CopyMessage`;
+      showMessage(messageId);
+      log(`${dimensionConfig[type].cn}提示词已复制，当前策略：${getPromptStyle(type).label}。`);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+    }
+
+    function showMessage(id) {
+      const msg = document.getElementById(id);
+      if (!msg) return;
+      msg.style.display = "block";
+      setTimeout(() => { msg.style.display = "none"; }, 1800);
+    }
+
+    function clearAllData() {
+      ["targetEntity", "bankRegion", "researchYear", "macroDraft", "industryDraft", "regionalDraft", "regulatoryDraft", "finalReport", "macroUrlEdit", "industryUrlEdit", "regionalUrlEdit", "regulatoryUrlEdit"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      dimensions.forEach(type => {
+        state.urls[type] = [];
+        state.drafts[type] = "";
+        renderSources(type);
+        updateWordCount(dimensionConfig[type].draftId, dimensionConfig[type].countId);
+        setStatus(dimensionConfig[type].statusId, "未生成", "muted");
+      });
+      state.finalReport = "";
+      updateWordCount("finalReport", "finalCount");
+      setStatus("statusBase", "待填写", "muted");
+      setStatus("statusUrls", "未开始", "muted");
+      setStatus("statusRegulatoryFinal", "未生成", "muted");
+      document.getElementById("runLog").textContent = "等待开始。";
+      document.querySelectorAll(".edit-panel").forEach(panel => panel.classList.remove("show"));
+      dimensions.forEach(type => {
+        const selector = document.getElementById(`${type}PromptStyle`);
+        if (selector) selector.value = "balanced";
+        updateStyleDescription(type);
+      });
+      alert("已清空所有信息，可以重新填写。");
+    }
+
+    function buildUrlCollectionPrompt(baseInfo, maxUrls, singleDimension) {
+      const dimensionText = singleDimension
+        ? `只采集【${dimensionConfig[singleDimension].cn}】维度。`
+        : "一次性采集宏观、行业、区域、监管四个维度。";
+
+      return `你是金融战略规划资料研究员。请为【${baseInfo.targetEntity}】的中长期战略规划自动寻找高质量资料 URL。\n\n研究主体：${baseInfo.targetEntity}\n银行所在地区：${baseInfo.bankRegion}\n研究时间：${baseInfo.researchYear}\n采集任务：${dimensionText}\n每个维度最多返回 ${maxUrls} 条 URL。\n\n资料质量要求：\n1. 优先选择政府官网、人民银行、国家金融监督管理总局、地方金融监管部门、统计局、交易所、上市银行公告/年报、权威财经媒体、官方政策文件。\n2. 不要选择首页、搜索结果页、聚合页、无正文页面、明显需要登录/付费/权限的页面。\n3. 不要选择咨询公司、审计咨询机构、专业服务机构网站作为资料来源，也不要在返回标题或说明里出现任何此类机构名称。\n4. 每条 URL 必须与对应维度高度相关，且尽量选择${baseInfo.researchYear}年前后或能支撑${baseInfo.researchYear}规划判断的资料。\n5. 区域和监管维度必须体现银行所在地区【${baseInfo.bankRegion}】。\n\n四个维度定义：\n- macro：宏观经济、金融周期、利率环境、消费投资、财政货币政策、商业银行外部环境。\n- industry：银行业趋势、净息差、资产质量、零售转型、财富管理、数字化转型、风险管理。\n- regional：${baseInfo.bankRegion} 的经济规划、产业结构、重点项目、区域战略、政府工作报告、地方发展规划。\n- regulatory：与 ${baseInfo.bankRegion} 及商业银行相关的金融监管、资本约束、风险防控、普惠金融、绿色金融、科技金融、央行、金监总政策。\n\n输出必须是严格 JSON，不要输出 Markdown，不要解释：\n{\n  "macro": [{"title":"", "url":"", "source":"", "publishDate":"", "reason":""}],\n  "industry": [{"title":"", "url":"", "source":"", "publishDate":"", "reason":""}],\n  "regional": [{"title":"", "url":"", "source":"", "publishDate":"", "reason":""}],\n  "regulatory": [{"title":"", "url":"", "source":"", "publishDate":"", "reason":""}]\n}\n\n如果只采集单一维度，也仍然返回同样结构，其他维度返回空数组。`;
+    }
+
+    function buildDimensionPrompt(type, baseInfo, urls) {
+      const dim = dimensionConfig[type];
+      const urlText = urls.map((item, index) => `${index + 1}. ${item.url}`).join("\n");
+      const selectedStyle = getPromptStyle(type);
+      const styleRules = `\n# 本维度生成策略\n当前选择：${selectedStyle.label}\n策略要求：${selectedStyle.instruction}\n`;
+      const commonRules = `\n# URL 读取与校验规则\n1. 必须逐条打开并阅读 URL 正文，不得只看标题、摘要或搜索结果。\n2. 如任意 URL 无法访问、无正文、需登录付费、内容明显无关，必须终止正文生成，并输出无法读取的 URL。\n3. 不得编造 URL 中没有的信息、数据、政策名称或时间节点。\n4. 全文不得出现任何咨询公司、审计咨询机构、战略咨询机构或专业服务机构的公司名称、英文名、简称、品牌名或可识别代称。\n5. 直接输出正文，不要输出过程解释。`;
+
+      if (type === "macro") {
+        return `AI宏观分析提示词：\n\n# 角色设定\n你是国内头部金融机构的首席宏观战略研究员，擅长将宏观经济、金融周期和政策环境转化为银行战略规划语言。\n\n# 分析目标\n【${baseInfo.targetEntity}】：撰写主体战略规划中的《${dim.title}》篇章。\n\n# 研究时间\n${baseInfo.researchYear}\n\n# 输入资料 URL\n${urlText}\n${commonRules}${styleRules}\n\n# 撰写要求\n1. 构建两大一级标题：一、核心挑战/短期压力；二、战略机遇/长期动能。标题必须从资料中动态提炼。\n2. 使用 Markdown 层级：一、（一）1.\n3. 段落内部尽量使用“一是……；二是……；三是……”的结构。\n4. 每一大部分末尾都要落到【${baseInfo.targetEntity}】的资产负债结构、信贷投放、净息差、财富管理、交易银行、投行业务、风险防控等业务影响。\n5. 字数 1000-1500 字。`;
+      }
+
+      if (type === "industry") {
+        return `行业分析AI提示词：\n\n# 角色设定\n你是资深银行业务与战略分析专家，擅长识别中国银行业竞争格局、盈利模式变化和业务转型机会。\n\n# 分析目标\n【${baseInfo.targetEntity}】：撰写主体战略规划中的《${dim.title}》篇章。\n\n# 研究时间\n${baseInfo.researchYear}\n\n# 输入资料 URL\n${urlText}\n${commonRules}${styleRules}\n\n# 撰写要求\n1. 按“挑战”和“机遇”两大板块重组资料，不要流水账罗列政策或新闻。\n2. 使用银行业专业语境：息差收窄、资产质量、轻资本转型、客户经营、数智化赋能、综合金融服务等，但必须以资料支撑为准。\n3. 每个二级标题末尾都要增加对【${baseInfo.targetEntity}】的破局方向。\n4. 结尾输出 Markdown 表格：| 核心赛道/变局 | 行业发展态势 | 本行面临机遇/挑战 | 重点布局方向 |。\n5. 字数 1200-1500 字。`;
+      }
+
+      if (type === "regional") {
+        return `区域分析AI提示词：\n\n# 角色设定\n你是资深区域经济与金融战略规划专家，擅长把地方产业政策、城市定位和银行业务机会结合起来。\n\n# 分析目标\n【${baseInfo.targetEntity}】：撰写主体战略规划中的《${dim.title}》篇章。\n\n# 研究时间\n${baseInfo.researchYear}\n\n# 银行所在地区\n${baseInfo.bankRegion}\n\n# 输入资料 URL\n${urlText}\n${commonRules}${styleRules}\n\n# 撰写要求\n1. 第一段必须总起，点明【${baseInfo.targetEntity}】处于【${baseInfo.bankRegion}】区域战略与银行业务落地的叠加格局。\n2. 提炼 4-5 个区域发展维度，例如产业集群、重大项目、开放平台、城市更新、民生消费等，但必须以资料为准。\n3. 每个部分按照“省市/区域战略定调—地方任务承接—本行业务落脚”展开。\n4. 区域和监管维度必须显性使用银行所在地区【${baseInfo.bankRegion}】。\n5. 字数 1200-1500 字。`;
+      }
+
+      return `合规监管AI提示词：\n\n# 角色设定\n你是金融监管与合规战略专家，擅长将央行、国家金融监督管理总局及地方监管导向转化为商业银行发展边界与合规指引。\n\n# 分析目标\n【${baseInfo.targetEntity}】：撰写主体战略规划中的《${dim.title}》篇章。\n\n# 研究时间\n${baseInfo.researchYear}\n\n# 银行所在地区\n${baseInfo.bankRegion}\n\n# 输入资料 URL\n${urlText}\n${commonRules}${styleRules}\n\n# 撰写要求\n1. 按“政策鼓励方向、风险防控约束、公司治理/科技/数据基础设施要求”等 3-4 个监管维度重组资料。\n2. 每个部分按照“监管指令 + 本行战略回应”闭环展开。\n3. 结合【${baseInfo.bankRegion}】的银行业经营环境，不要写成全国监管政策摘抄。\n4. 语言保持严肃、克制、权威，强调底线思维、穿透式监管、服务实体经济、高质量发展等资料支持下的监管术语。\n5. 字数 1000-1200 字。`;
+    }
+
+    function buildFinalPrompt(baseInfo) {
+      syncDraftStateFromTextarea();
+      return `最终润色与融合提示词：\n\n# 角色设定\n你是资深金融战略规划项目总监及首席主笔，擅长将碎片化专业报告融合为面向董事会和高管层的中长期战略规划定稿。\n\n# 当前战略主体\n【${baseInfo.targetEntity}】\n\n# 银行所在地区\n${baseInfo.bankRegion}\n\n# 研究时间\n${baseInfo.researchYear}\n\n# 输入信息\n以下是四个维度已经生成的初稿。请基于四篇内容进行融合、润色、统一逻辑和语言风格，生成最终完整稿。\n\n<宏观篇>\n${state.drafts.macro}\n</宏观篇>\n\n<行业篇>\n${state.drafts.industry}\n</行业篇>\n\n<区域篇>\n${state.drafts.regional}\n</区域篇>\n\n<监管篇>\n${state.drafts.regulatory}\n</监管篇>\n\n# 咨询公司名称避让法则\n最终稿全文不得出现任何咨询公司、审计咨询机构、战略咨询机构或专业服务机构的公司名称、英文名、简称、品牌名或可识别代称。如四篇初稿中已经出现相关名称，必须删除或改写为中性表达。\n\n# 融合法则\n1. 核心工作是组装、润色与拔高，不得随意删减四个维度中的核心论点、数据支撑和业务推演。\n2. 统一标题层级，建议结构为：开篇摘要、第一章宏观形势、第二章行业发展、第三章区域方向、第四章监管导向、结语战略启示。\n3. 不同章节之间加入自然过渡，消除拼接感。\n4. 不要编造输入材料之外的新事实、新数据或新政策。\n5. 直接输出完整报告，不要输出寒暄或过程说明。`;
+    }
+
+    function buildMockUrls(baseInfo, maxUrls) {
+      const region = baseInfo.bankRegion;
+      const year = baseInfo.researchYear;
+      const entity = baseInfo.targetEntity;
+      const data = {
+        macro: [
+          { title: `${year}年宏观经济与金融形势分析`, url: "https://www.pbc.gov.cn/example/macro-policy.html", source: "人民银行相关网站", publishDate: `${year}`, reason: "用于支撑宏观政策、利率环境和金融周期判断。" },
+          { title: `${year}年国民经济运行情况`, url: "https://www.stats.gov.cn/example/economic-data.html", source: "统计部门网站", publishDate: `${year}`, reason: "用于提取消费、投资、价格和工业生产等宏观变量。" },
+          { title: `${year}年财政政策与货币政策协同方向`, url: "https://www.gov.cn/example/policy.html", source: "政府网站", publishDate: `${year}`, reason: "用于支撑逆周期调节和政策协同表述。" },
+          { title: `商业银行外部经营环境分析`, url: "https://www.china-cba.net/example/banking-environment.html", source: "行业协会网站", publishDate: `${year}`, reason: "用于连接宏观环境与银行经营压力。" }
+        ],
+        industry: [
+          { title: `${year}年中国银行业经营趋势`, url: "https://www.cbirc.gov.cn/example/banking-trends.html", source: "金融监管相关网站", publishDate: `${year}`, reason: "用于支撑净息差、资产质量和风险管理判断。" },
+          { title: `上市银行年度经营报告`, url: "https://www.sse.com.cn/example/bank-annual-report.html", source: "交易所网站", publishDate: `${year}`, reason: "用于提取上市银行经营指标和行业趋势。" },
+          { title: `银行业数字化转型观察`, url: "https://www.china-cba.net/example/digital-bank.html", source: "行业协会网站", publishDate: `${year}`, reason: "用于支撑数智化转型和客户经营。" },
+          { title: `财富管理与零售金融发展趋势`, url: "https://www.financialnews.com.cn/example/wealth-management.html", source: "权威财经媒体", publishDate: `${year}`, reason: "用于支撑轻资本转型和中收增长。" }
+        ],
+        regional: [
+          { title: `${region}${year}年政府工作报告`, url: `https://www.${getRegionPinyin(region)}.gov.cn/example/work-report.html`, source: `${region}政府网站`, publishDate: `${year}`, reason: `用于支撑${region}区域战略、重点任务和产业方向。` },
+          { title: `${region}重点产业发展规划`, url: `https://www.${getRegionPinyin(region)}.gov.cn/example/industry-plan.html`, source: `${region}政府网站`, publishDate: `${year}`, reason: "用于提炼地方产业集群和对公金融机会。" },
+          { title: `${region}重大项目清单`, url: `https://www.${getRegionPinyin(region)}.gov.cn/example/key-projects.html`, source: `${region}发改部门网站`, publishDate: `${year}`, reason: "用于支撑政务金融、项目融资和供应链金融机会。" },
+          { title: `${entity}服务${region}区域发展新闻`, url: "https://www.spdb.com.cn/example/regional-service.html", source: `${entity}官网`, publishDate: `${year}`, reason: "用于连接银行主场责任和区域业务落脚。" }
+        ],
+        regulatory: [
+          { title: `${year}年金融监管工作会议`, url: "https://www.nfra.gov.cn/example/regulatory-meeting.html", source: "国家金融监督管理总局相关网站", publishDate: `${year}`, reason: "用于支撑监管主线、风险防控和服务实体经济要求。" },
+          { title: `做好金融五篇大文章政策要求`, url: "https://www.pbc.gov.cn/example/five-articles.html", source: "人民银行相关网站", publishDate: `${year}`, reason: "用于支撑科技金融、绿色金融、普惠金融、养老金融、数字金融。" },
+          { title: `${region}金融监管局政策动态`, url: `https://www.nfra.gov.cn/example/${getRegionPinyin(region)}-regulation.html`, source: `${region}金融监管相关网站`, publishDate: `${year}`, reason: `用于体现${region}地方监管和银行经营环境。` },
+          { title: `商业银行资本管理与风险监管要求`, url: "https://www.nfra.gov.cn/example/capital-risk.html", source: "金融监管相关网站", publishDate: `${year}`, reason: "用于支撑资本约束、公司治理和风险处置边界。" }
+        ]
+      };
+
+      dimensions.forEach(type => data[type] = data[type].slice(0, maxUrls));
+      return data;
+    }
+
+    function buildMockDraft(type, baseInfo, selectedStyle) {
+      const dim = dimensionConfig[type];
+      const styleLine = selectedStyle ? `
+
+> 当前演示生成策略：${selectedStyle.label}。${selectedStyle.desc}
+` : "";
+      if (type === "macro") {
+        return `${styleLine}一、宏观运行仍处于修复与换挡并行阶段，银行传统增长模式面临再平衡\n\n（一）有效需求修复仍需政策与金融协同支撑\n1. 从自动采集资料看，${baseInfo.researchYear}年前后的宏观环境呈现“恢复基础仍需巩固、结构动能持续转换”的特征。一是有效需求仍处于修复阶段，居民消费、企业投资和价格预期的改善需要更稳定的政策预期配合；二是利率中枢下行对实体融资成本形成支持，但也持续压缩商业银行资产端收益；三是房地产、地方债务和部分行业经营压力仍要求银行强化资产质量前瞻管理。\n\n【${baseInfo.targetEntity}】需在宏观修复过程中强化资产负债联动管理，降低对传统息差扩张的依赖，把信贷资源更多投向科技金融、绿色金融、普惠金融和制造业升级等政策鼓励方向。\n\n二、政策托底与结构升级共同打开长期业务空间\n\n（一）新质生产力和金融五篇大文章成为银行转型主线\n1. 宏观政策导向正在从总量刺激转向结构优化。一是财政货币政策协同发力，为重大项目、先进制造和民生领域提供持续资金支持；二是新质生产力、绿色转型和数字经济形成新的金融需求；三是居民财富管理、养老金融和综合服务需求提升，为轻资本业务创造空间。\n\n【${baseInfo.targetEntity}】应围绕${baseInfo.bankRegion}的区域产业基础，推动信贷投放、交易银行、财富管理和投行业务协同，形成从“规模驱动”到“客户价值驱动”的增长方式。`;
+      }
+
+      if (type === "industry") {
+        return `${styleLine}一、行业盈利模式进入重塑期，息差收窄与存量竞争形成双重压力\n\n（一）传统利差驱动模式边际弱化\n1. 银行业经营环境正在发生深层变化。一是贷款市场报价利率下行和存量资产重定价压缩净息差；二是大行下沉和区域银行竞争加剧，使传统对公和零售客群争夺更激烈；三是资产质量分化要求银行提升风险识别、定价和处置能力。\n\n【${baseInfo.targetEntity}】需紧扣自身客群基础和${baseInfo.bankRegion}区域优势，减少同质化规模竞争，提升客户分层经营、综合金融服务和风险定价能力。\n\n二、轻资本、数字化和综合服务成为行业破局方向\n\n（一）客户价值经营成为新增长核心\n1. 从行业趋势看，商业银行正在从产品中心转向客户中心。一是财富管理、交易银行和投行业务有助于提升中间收入贡献；二是数字化工具能够提升获客、风控和运营效率；三是场景生态嵌入有助于提升客户黏性和综合贡献。\n\n| 核心赛道/变局 | 行业发展态势 | 本行面临机遇/挑战 | 重点布局方向 |\n| --- | --- | --- | --- |\n| 息差收窄 | 传统利差空间压缩 | 盈利增长承压 | 轻资本转型与中收提升 |\n| 存量竞争 | 大行下沉、客群争夺加剧 | 同质化竞争压力提升 | 差异化客群经营 |\n| 数字化转型 | 数据和科技重塑风控运营 | 能力建设要求提高 | 数智化客户经营与智能风控 |`;
+      }
+
+      if (type === "regional") {
+        return `${styleLine}${baseInfo.bankRegion}作为【${baseInfo.targetEntity}】的重要主场，既承接国家和区域重大战略，也为银行业务转型提供实体场景。对【${baseInfo.targetEntity}】而言，区域机会不是单一的信贷投放空间，而是“地方产业升级、重大项目建设、城市功能提升、居民服务扩容”共同形成的综合金融需求。\n\n一、围绕区域产业升级，增强服务实体经济的主场能力\n\n（一）产业集群为对公金融和供应链金融提供稳定场景\n1. 从自动采集资料看，${baseInfo.bankRegion}正在围绕先进制造、现代服务业、数字经济和绿色低碳等方向强化产业支撑。一是重点产业链升级带来中长期融资需求；二是龙头企业和上下游中小企业形成供应链金融空间；三是科创企业成长需要股债贷联动和全生命周期服务。\n\n【${baseInfo.targetEntity}】可着力围绕${baseInfo.bankRegion}重点产业链建立行业化经营体系，推动对公信贷、交易银行、投行业务和普惠金融协同。\n\n二、围绕重大项目和城市更新，提升政务金融与民生金融能力\n\n（一）区域建设任务为银行提供长期资产和综合服务入口\n1. ${baseInfo.bankRegion}的重大项目、基础设施、城市更新和民生改善任务，将持续形成政务金融需求。一是重大项目建设需要长期资金支持；二是城市更新带来住房、消费、公共服务等复合场景；三是居民财富管理和养老金融需求扩容。\n\n【${baseInfo.targetEntity}】需把区域战略转化为客户清单、项目清单和产品清单，提升本土化深耕能力。`;
+      }
+
+      return `${styleLine}当前金融监管导向正在从单点合规走向全流程、穿透式、常态化约束。对【${baseInfo.targetEntity}】而言，监管不是外部限制，而是校准业务边界、优化资源配置和提升长期稳健经营能力的重要坐标。\n\n一、沿着政策鼓励方向，提升服务实体经济质效\n\n（一）五篇大文章成为业务结构优化的重要牵引\n1. 从自动采集资料看，监管持续引导银行把金融资源投向实体经济重点领域。一是科技金融要求银行提升对科创企业轻资产、高成长、长周期特征的识别能力；二是绿色金融要求完善项目识别、环境风险管理和绿色资产配置；三是普惠金融、养老金融和数字金融要求银行提升覆盖效率和服务精度。\n\n【${baseInfo.targetEntity}】应结合${baseInfo.bankRegion}产业基础，推动信贷资源向政策鼓励领域倾斜，同时完善差异化授信、风险定价和贷后管理机制。\n\n二、守住风险底线，校准资产扩张和资本消耗边界\n\n（一）风险防控和资本约束要求银行走内涵式增长道路\n1. 监管对商业银行的资产质量、资本充足、公司治理和合规经营提出更高要求。一是房地产、地方债务和中小企业风险仍需持续监测；二是资本管理要求银行提高风险加权资产使用效率；三是数据安全、消费者权益保护和内控合规成为基础能力。\n\n【${baseInfo.targetEntity}】需以底线思维推动风险联防联控，在${baseInfo.bankRegion}经营中坚持审慎授信、真实合规和资本节约导向。`;
+    }
+
+    function buildMockFinalReport(baseInfo) {
+      return `【开篇：摘要】\n\n面向${baseInfo.researchYear}年及未来一段时期，【${baseInfo.targetEntity}】所处外部环境呈现宏观修复、行业重塑、区域升级与监管强化并行的特征。从宏观看，有效需求修复、利率中枢下行和风险化解压力共同影响银行资产负债结构；从行业看，息差收窄、大行下沉和存量竞争倒逼商业银行从规模驱动转向客户价值驱动；从区域看，${baseInfo.bankRegion}的产业升级、重大项目和城市功能提升为本行提供主场深耕空间；从监管看，金融五篇大文章、风险底线和资本约束共同校准业务发展边界。\n\n第一章：宏观形势\n\n${state.drafts.macro}\n\n第二章：行业发展\n\n${state.drafts.industry}\n\n第三章：区域方向\n\n${state.drafts.regional}\n\n第四章：监管导向\n\n${state.drafts.regulatory}\n\n结语：战略启示\n\n一是围绕${baseInfo.bankRegion}主场优势，强化区域深耕和产业链经营；二是围绕息差收窄压力，加快轻资本转型和中间收入能力建设；三是围绕监管导向，提升科技金融、绿色金融、普惠金融、养老金融和数字金融的精细化服务能力；四是围绕长期稳健经营，强化资本节约、风险定价、客户分层和数智化运营能力。`;
+    }
+
+    document.addEventListener("DOMContentLoaded", initStyleDescriptions);
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function escapeHtml(text) {
+      return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeAttr(text) {
+      return escapeHtml(text).replace(/`/g, "&#096;");
+    }
+
+    function getDomain(url) {
+      try { return new URL(url).hostname; } catch (e) { return ""; }
+    }
+
+    function getRegionPinyin(region) {
+      const map = {
+        "上海": "shanghai",
+        "北京": "beijing",
+        "深圳": "shenzhen",
+        "广东": "guangdong",
+        "浙江": "zhejiang",
+        "江苏": "jiangsu",
+        "山东": "shandong",
+        "四川": "sichuan",
+        "重庆": "chongqing",
+        "福建": "fujian"
+      };
+      const key = Object.keys(map).find(k => region.includes(k));
+      return key ? map[key] : "local";
+    }
+  </script>
+</body>
+</html>
